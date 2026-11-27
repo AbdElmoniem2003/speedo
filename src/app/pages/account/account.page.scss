@@ -1,9 +1,9 @@
 @import '../../../theme/mixin.scss';
 
-ion-header ion-toolbar{
-   >ion-img {
-      @include shape(33.15, 32);
-    }
+ion-header ion-toolbar {
+  >ion-img {
+    @include shape(33.15, 32);
+  }
 }
 
 .container {
@@ -14,10 +14,10 @@ ion-header ion-toolbar{
     padding: 8px 16px;
     @include flex(16, '', start, column);
 
-   section{
-    font-weight: 700;
-    font-family: "Bold";
-   }
+    section {
+      font-weight: 700;
+      font-family: "Bold";
+    }
 
     .user {
       height: 88px;
@@ -42,7 +42,8 @@ ion-header ion-toolbar{
           @include flex(0, '', start, column);
 
           h3 {
-            font-weight: 700;font-family: "Bold";
+            font-weight: 700;
+            font-family: "Bold";
             font-size: 16px;
             line-height: 28px;
             letter-spacing: 0px;
@@ -50,7 +51,8 @@ ion-header ion-toolbar{
           }
 
           p {
-            font-weight: 600; font-family:'SemiBold';
+            font-weight: 600;
+            font-family: 'SemiBold';
             font-size: 14px;
             line-height: 26px;
             letter-spacing: 0px;
@@ -104,7 +106,8 @@ ion-header ion-toolbar{
 
       p,
       .text {
-        font-weight: 600; font-family:'SemiBold';
+        font-weight: 600;
+        font-family: 'SemiBold';
         font-size: 16px;
         height: 28px;
         line-height: 28px;
@@ -126,18 +129,20 @@ ion-modal {
   --height: 100%;
   --width: 100%;
 
-  ion-toolbar{
-    ion-label{
-      font-weight: 700;font-family: "Bold";font-size: 20px;
+  ion-toolbar {
+    ion-label {
+      font-weight: 700;
+      font-family: "Bold";
+      font-size: 20px;
     }
 
     ion-button {
-    --padding-bottom: 8px;
-    --padding-end: 8px;
-    --padding-start: 8px;
-    --padding-top: 8px;
-    position: relative;
-  }
+      --padding-bottom: 8px;
+      --padding-end: 8px;
+      --padding-start: 8px;
+      --padding-top: 8px;
+      position: relative;
+    }
 
   }
 
@@ -156,21 +161,23 @@ ion-modal {
       max-width: 767px;
       margin: 0 auto;
 
-      >p,
+      >ion-label,
       h2 {
         text-align: right;
       }
 
       >h2 {
-        font-weight: 700;font-family: "Bold";
+        font-weight: 700;
+        font-family: "Bold";
         font-size: 20px;
         line-height: 32px;
         letter-spacing: 0px;
         color: rgba(24, 24, 24, 1);
       }
 
-      >p {
-        font-weight: 600; font-family:'SemiBold';
+      ion-label {
+        font-weight: 600;
+        font-family: 'SemiBold';
         font-size: 14px;
         line-height: 26px;
         letter-spacing: 0px;

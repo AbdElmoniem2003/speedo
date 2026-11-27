@@ -33,7 +33,8 @@ export class AccountPage implements OnInit {
   ) { }
 
   async ngOnInit() {
-    if (this.authService.user()) this.getInfo()
+    // if (this.authService.user())
+    this.getInfo()
   }
 
   toCart() { this.navCtrl.navigateForward('/cart') }

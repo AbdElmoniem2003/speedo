@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal, WritableSignal } from '@angular/core';
 import { ModalController, NavController, RefresherCustomEvent } from '@ionic/angular';
 import { Category, Offer, Product } from 'src/app/core/project-interfaces/interfaces';
 import { CartService } from 'src/app/core/services/cart.service';
@@ -6,7 +6,6 @@ import { DataService } from 'src/app/core/services/data.service';
 import { FavoService } from 'src/app/core/services/favorites.service';
 import { wideUsedService } from 'src/app/core/services/wide-used.service';
 import { CustomSectionCompoComponent } from '../custom-section-compo/custom-section-compo.component';
-import { NavigationEnd, Router } from '@angular/router';
 import { RefreshService } from 'src/app/core/services/refresh-service/refresh.service';
 import { PagesUrls } from 'src/app/core/enums/pagesUrls.enum';
 
@@ -22,7 +21,7 @@ export class OfferPage implements OnInit {
   offerID: string = '';
   offerCategories: any[] = []
   selectedCategoryID: string = null
-  offerProducts: Product[]
+  offerProducts: WritableSignal<Product[]> = signal([]);
   skip: number = 0
   openModal: boolean = false
   isLoading: boolean = true;
@@ -42,7 +41,7 @@ export class OfferPage implements OnInit {
 
   ionViewWillEnter() {
     if (!this.offerProducts) return;
-    this.offerProducts.map(p => {
+    this.offerProducts().map(p => {
       p.isFav = this.favoService.checkFavoriteProds(p._id)
       p.inCart = this.cartService.checkInCart(p._id)
     })
@@ -69,10 +68,12 @@ export class OfferPage implements OnInit {
         next: (response: Product[]) => {
           this.showLoading()
           if (response.length < 20) {
-            this.offerProducts = this.skip ? this.offerProducts.concat(response) : response;
+            this.offerProducts.update(old =>
+              this.skip ? old.concat(response) : response
+            )
             this.stopLoading = true;
           } else {
-            this.offerProducts = this.offerProducts.concat(response);
+            this.offerProducts.update(old => old.concat(response));
           }
           this.watchFavo_Cart()
           this.stopLoading = response.length < 20;
@@ -108,7 +109,7 @@ export class OfferPage implements OnInit {
   }
 
   watchFavo_Cart() {
-    this.offerProducts.map((p) => {
+    this.offerProducts().map((p) => {
       p.inCart = this.cartService.checkInCart(p._id);
       p.isFav = this.favoService.checkFavoriteProds(p._id)
     })

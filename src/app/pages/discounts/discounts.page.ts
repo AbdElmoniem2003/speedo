@@ -35,7 +35,7 @@ export class DiscountsPage implements OnInit {
   filterModalOpen: boolean = false;
   openModal: boolean = false;
   stopLoding: boolean = true;
-  selectedCategoryID: string;
+  selectedCategoryID: string = "";
 
   constructor(
     public navCtrl: NavController,
@@ -48,6 +48,7 @@ export class DiscountsPage implements OnInit {
 
   ngOnInit() {
     this.showLoading()
+    this.getDiscoutSubGategories()
     this.getData();
 
     this.refreshSub = this.refreshService.refresher.subscribe({
@@ -68,7 +69,9 @@ export class DiscountsPage implements OnInit {
   get endPoint() {
     let query: string;
     if (this.segment == this.switchEnum.offer) query = `${this.segment}?skip=${this.skip}`
+
     if (this.segment == this.switchEnum.discount) query = `${this.segment}?status=1&skip=${this.skip}&discount=1`
+    if (this.selectedCategoryID) query = `${this.segment}?status=1&skip=${this.skip}&category=${this.selectedCategoryID}&discount=1`
     return query
   }
 
@@ -81,7 +84,6 @@ export class DiscountsPage implements OnInit {
           this.offers.length ? this.showContent(ev) : this.showEmpty(ev)
         } else {
           this.discounts = this.skip ? this.discounts.concat(response) : response;
-          this.getDiscoutSubGategories()
           this.discounts.length ? this.showContent(ev) : this.showEmpty(ev);
         }
         this.watchFavo_Cart()
@@ -99,9 +101,9 @@ export class DiscountsPage implements OnInit {
     this.dataService.getData(`product/discount/category`).subscribe({
       next: (res: Category[]) => {
         if (res.length > 1) {
-          this.discountCategories = [{ name: 'الكل', _id: 'all' }, ...res]
+          this.discountCategories = [{ name: 'الكل', _id: null }, ...res]
         } else this.discountCategories = res;
-        this.selectedCategoryID = res[0]._id
+        this.selectedCategoryID = this.discountCategories[0]._id
       }
     })
   }
@@ -174,7 +176,7 @@ export class DiscountsPage implements OnInit {
   }
 
   filterByCategory(id: string) {
-
+    console.log(this.selectedCategoryID === id)
     if (this.selectedCategoryID == id || this.discountCategories.length <= 1) return;
     this.showLoading()
     this.selectedCategoryID = id;

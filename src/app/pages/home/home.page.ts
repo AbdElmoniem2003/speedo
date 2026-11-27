@@ -43,7 +43,7 @@ export class HomePage implements OnInit {
 
   constructor(
     public navCtrl: NavController,
-    private dataService: DataService,
+    public dataService: DataService,
     private wideUsedService: wideUsedService,
     public cartService: CartService,
     private favoService: FavoService,
@@ -198,6 +198,9 @@ export class HomePage implements OnInit {
   ionViewWillLeave() {
     this.dataService.homeSlideActiveIndex = this.swiperEle.swiper.activeIndex
   }
+
+
+
 
   ngOnDestroy() { this.refreshSubscription.unsubscribe() }
 }

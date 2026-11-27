@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { RouteReuseStrategy } from '@angular/router';
+import { RouteReuseStrategy, RouterModule } from '@angular/router';
 
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 
@@ -20,10 +20,12 @@ import { AuthIntercepror } from './core/interceptors/auth.interceptor';
       scrollAssist: true,
     }),
     AppRoutingModule,
-    IonicStorageModule.forRoot({ name: 'Speedo' })
+    IonicStorageModule.forRoot({ name: 'Speedo' }),
   ],
-  providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }, provideHttpClient(withInterceptorsFromDi()),
-  { provide: HTTP_INTERCEPTORS, useClass: AuthIntercepror, multi: true }
+  providers: [
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy, },
+    provideHttpClient(withInterceptorsFromDi()),
+    { provide: HTTP_INTERCEPTORS, useClass: AuthIntercepror, multi: true }
   ],
   bootstrap: [AppComponent],
 })

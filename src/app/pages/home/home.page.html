@@ -148,8 +148,9 @@
           @for (offer of offers; track $index) {
           <div class="card fade-in">
             <app-custom-image [mainImg]="offer.image"></app-custom-image>
-            <ion-button fill="clear" [routerLink]="['/offer']" [queryParams]=" { id: offer._id} ">
-              <ion-label>تفقد المنتجات</ion-label>
+            <ion-button fill="clear" [routerLink]="['/offer']" [queryParams]=" { id: offer._id } "
+              (click)="dataService.param=offer">
+              <ion-label color="primary">تفقد المنتجات</ion-label>
               <ion-icon name="chevron-forward-outline" slot="start"></ion-icon>
             </ion-button>
           </div>
