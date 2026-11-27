@@ -1,0 +1,16 @@
+{
+  "name": "speedo-live-plus",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-27",
+  "vars": {
+    "BACKEND_HOST": "209.250.237.58",
+    "BACKEND_PORT": "5031"
+  },
+  "assets": {
+    "directory": "www",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/backend/*"
+    ]
+  }
+}
