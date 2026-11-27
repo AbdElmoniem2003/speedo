@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { NavController } from '@ionic/angular';
+import { Subscription } from 'rxjs';
 import { PagesUrls } from 'src/app/core/enums/pagesUrls.enum';
 import { Product } from 'src/app/core/project-interfaces/interfaces';
 import { CartService } from 'src/app/core/services/cart.service';
@@ -15,6 +16,7 @@ import { wideUsedService } from 'src/app/core/services/wide-used.service';
 })
 export class FavoritesPage implements OnInit {
 
+  refreshSub: Subscription
   items: Product[] = []
 
   constructor(
@@ -27,12 +29,14 @@ export class FavoritesPage implements OnInit {
 
   ionViewWillEnter() {
     this.getFavorites()
-    this.refreshService.refresher.subscribe({
+    this.refreshSub = this.refreshService.refresher.subscribe({
       next: (val) => {
-        if (!val.includes(PagesUrls.FAVO)) return;
-        this.items.map(p => {
-          p.inCart = this.cartService.checkInCart(p._id)
-        })
+        if (val.includes(PagesUrls.FAVO) || val.includes(PagesUrls.PRODUCT) || val.includes(PagesUrls.CART)) {
+          this.items = this.favoServise.items
+          this.items.map(p => {
+            p.inCart = this.cartService.checkInCart(p._id);
+          })
+        }
       }
     })
   }
@@ -70,6 +74,6 @@ export class FavoritesPage implements OnInit {
   }
 
   ngOnDestroy() {
-    this.refreshService.refresher.unsubscribe()
+    this.refreshSub.unsubscribe()
   }
 }

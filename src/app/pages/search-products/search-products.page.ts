@@ -1,9 +1,11 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { NavController } from '@ionic/angular';
+import { PagesUrls } from 'src/app/core/enums/pagesUrls.enum';
 import { Product } from 'src/app/core/project-interfaces/interfaces';
 import { CartService } from 'src/app/core/services/cart.service';
 import { DataService } from 'src/app/core/services/data.service';
 import { FavoService } from 'src/app/core/services/favorites.service';
+import { RefreshService } from 'src/app/core/services/refresh-service/refresh.service';
 
 @Component({
   selector: 'app-search-products',
@@ -30,6 +32,7 @@ export class SearchProductsPage implements OnInit {
     public navCtrl: NavController,
     public cartService: CartService,
     public favoService: FavoService,
+    private refreshService: RefreshService
   ) { }
 
   ngOnInit() {
@@ -143,6 +146,10 @@ export class SearchProductsPage implements OnInit {
   loadMore(ev: any) {
     this.skip += 1;
     this.getProducts(ev)
+  }
+
+  ionViewWillLeave() {
+    this.refreshService.emittNew = PagesUrls.SEARCH
   }
 
   ngOnDestroy() { }

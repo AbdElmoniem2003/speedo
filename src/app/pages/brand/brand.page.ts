@@ -6,6 +6,8 @@ import { CartService } from 'src/app/core/services/cart.service';
 import { DataService } from 'src/app/core/services/data.service';
 import { FavoService } from 'src/app/core/services/favorites.service';
 import { CustomSectionCompoComponent } from '../custom-section-compo/custom-section-compo.component';
+import { PagesUrls } from 'src/app/core/enums/pagesUrls.enum';
+import { RefreshService } from 'src/app/core/services/refresh-service/refresh.service';
 
 @Component({
   selector: 'app-brand',
@@ -19,7 +21,7 @@ export class BrandPage implements OnInit {
   skip: number = 0
   products: Product[]
   subCategories: Category[] | any = []
-  currentSubCategoryId: string = 'all'
+  currentSubCategoryId: string = null
   customView: string = null
   objToView: Brand = null;
   customImage: string = null;
@@ -34,6 +36,7 @@ export class BrandPage implements OnInit {
     private dataService: DataService,
     public cartService: CartService,
     private favoService: FavoService,
+    private refreshService: RefreshService
   ) { }
 
   ngOnInit() {
@@ -61,8 +64,10 @@ export class BrandPage implements OnInit {
       next: (res: Category[]) => {
         if (res.length > 1) {
           this.subCategories = [{ name: 'الكل', _id: 'all' }, ...res];
-        } else this.subCategories = res;
-        this.currentSubCategoryId = this.subCategories[0]?._id
+        } else {
+          this.subCategories = res
+          this.currentSubCategoryId = res[0]._id
+        };
       }
     })
   }
@@ -70,7 +75,7 @@ export class BrandPage implements OnInit {
   get dataEndPoint(): string {
     let query = `product?skip='${this.skip}&status=1`;
     query += `&brand=${this.objToView._id}`
-    if (this.currentSubCategoryId != 'all') query += `&subCategory=${this.currentSubCategoryId}`
+    if (this.currentSubCategoryId != 'all' && this.currentSubCategoryId) query += `&subCategory=${this.currentSubCategoryId}`
     return query
   }
 
@@ -147,7 +152,7 @@ export class BrandPage implements OnInit {
 
   loadMore(ev: any) {
     this.skip += 1;
-    this.getData();
+    this.getData(ev);
   }
 
   showContent(ev?: any) {
@@ -182,6 +187,10 @@ export class BrandPage implements OnInit {
     this.currentSubCategoryId = 'all'
     this.showLoading()
     this.getData(ev)
+  }
+
+  ionViewWillLeave() {
+    this.refreshService.emittNew = PagesUrls.BRAND
   }
 
   ngOnDestroy() {

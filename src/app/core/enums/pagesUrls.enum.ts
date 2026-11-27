@@ -7,6 +7,7 @@ export enum PagesUrls {
   OFFER = 'offer',
   SEARCH = 'search-products',
   SECTION = 'section',
-  BRAND = 'brand'
+  BRAND = 'brand',
+  CART = 'cart'
 
 }

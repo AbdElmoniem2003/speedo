@@ -17,6 +17,7 @@ import { RefuseModalComponent } from "../refuse-modal/refuse-modal.component";
 import { CartService } from "src/app/core/services/cart.service";
 import { OrderService } from "src/app/core/services/order-service/order.service";
 import { Subscription } from "rxjs";
+import { RefreshService } from "src/app/core/services/refresh-service/refresh.service";
 
 @Component({
   selector: "app-my-orders",
@@ -25,10 +26,12 @@ import { Subscription } from "rxjs";
   standalone: false,
 })
 export class MyOrdersPage implements OnInit {
+
+  refreshOrders: Subscription;
+  ordersSubscription: Subscription;
   orders: Order[] = [];
   orderStatus = OrderStatus;
   filterStatus: number = this.orderStatus.ALL;
-  ordersSubscription: Subscription;
   skip: number = 0;
   status: number = 1;
   isLoading: boolean = true;
@@ -45,7 +48,8 @@ export class MyOrdersPage implements OnInit {
     private popoverCtrl: PopoverController,
     private wideUsedService: wideUsedService,
     public cartService: CartService,
-    private orderService: OrderService
+    private orderService: OrderService,
+    private refreshService: RefreshService
   ) { }
 
   ngOnInit() {
@@ -63,6 +67,11 @@ export class MyOrdersPage implements OnInit {
         },
       }
     );
+    this.refreshOrders = this.refreshService.refreshOrders.subscribe({
+      next: () => {
+        this.getOrders();
+      }
+    })
   }
 
   toCart() {
@@ -209,5 +218,6 @@ export class MyOrdersPage implements OnInit {
 
   ngOnDestroy() {
     this.ordersSubscription.unsubscribe();
+    this.refreshOrders.unsubscribe();
   }
 }

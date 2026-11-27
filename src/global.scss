@@ -104,7 +104,7 @@ ion-header {
         border-radius: 50%;
         height: 15px;
         width: fit-content;
-        color: var(--ion-color-light);
+        color: var(--ion-color-light) !important;
         display: flex;
         align-items: center;
         top: 0%;
@@ -487,12 +487,12 @@ app-custom-image {
     }
 
     ion-button:nth-child(1) {
-      --ion-color-light:var(--ion-color-dark) ;
+      // --ion-color-light:var(--ion-color-dark) ;
     }
 
-    span {
-      color: white ;
-    }
+    // span {
+    //   color: white ;
+    // }
 
     ion-button>ion-icon {
       color: var(--ion-color-dark) ;

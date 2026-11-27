@@ -1,6 +1,11 @@
 @import '../../../theme/mixin.scss';
 
 ion-toolbar{
+  ion-button{
+    ion-icon{
+      @include shape(24,24);
+    }
+  }
   ion-label{
     font-weight: 700;font-family: "Bold";font-size: 20px;
   }

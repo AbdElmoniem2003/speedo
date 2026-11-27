@@ -37,15 +37,8 @@ export class OfferPage implements OnInit {
     public favoService: FavoService,
     private modalCtrl: ModalController,
     public navCtrl: NavController,
-    refreshService: RefreshService
-  ) {
-    refreshService.refresher.subscribe({
-      next: (val) => {
-        if (val.includes(PagesUrls.OFFER))
-          this.watchFavo_Cart()
-      }
-    })
-  }
+    private refreshService: RefreshService
+  ) { }
 
   ionViewWillEnter() {
     if (!this.offerProducts) return;
@@ -64,7 +57,7 @@ export class OfferPage implements OnInit {
 
   get setOfferApi() {
     let query = `product?skip=${this.skip}&status=1&offer=${this.offer._id}`;
-    if (this.selectedCategoryID !== 'all') {
+    if (this.selectedCategoryID !== 'all' && this.selectedCategoryID) {
       query += `&category=${this.selectedCategoryID}`
     }
     return query
@@ -93,7 +86,7 @@ export class OfferPage implements OnInit {
     this.dataService.getData(`offer/category/${this.offer._id}`).subscribe({
       next: (res: Category[]) => {
         this.offerCategories = (res.length > 1) ? [{ name: 'الكل', _id: 'all' }, ...res] : res;
-        this.selectedCategoryID = this.offerCategories[0]._id;
+        this.selectedCategoryID = this.offerCategories[0]?._id;
         this.getData()
       }
     })
@@ -135,9 +128,10 @@ export class OfferPage implements OnInit {
     await modal.present()
   }
 
-  filterByCategory(category: Category) {
+  filterByCategory(subCategoryId: string) {
+    if (this.offerCategories.length === 1 || subCategoryId == this.selectedCategoryID) return;
     this.showLoading()
-    this.selectedCategoryID = category._id;
+    this.selectedCategoryID = subCategoryId
     this.getData()
   }
 
@@ -177,6 +171,10 @@ export class OfferPage implements OnInit {
   loadMore(ev: any) {
     this.skip += 1;
     this.getData(ev)
+  }
+
+  ionViewWillLeave() {
+    this.refreshService.emittNew = PagesUrls.OFFER
   }
 
   ngOnDestroy() {

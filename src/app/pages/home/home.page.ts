@@ -3,6 +3,7 @@ import {
   OnInit
 } from "@angular/core";
 import { NavController, RefresherCustomEvent } from "@ionic/angular";
+import { Subscription } from "rxjs";
 import { PagesUrls } from "src/app/core/enums/pagesUrls.enum";
 import { Brand, Category, Offer, Product, Slider } from "src/app/core/project-interfaces/interfaces";
 import { CartService } from "src/app/core/services/cart.service";
@@ -19,6 +20,8 @@ import { register, SwiperContainer } from "swiper/element/bundle";
   standalone: false,
 })
 export class HomePage implements OnInit {
+
+  refreshSubscription: Subscription;
 
   swiperEle: SwiperContainer;
   loadingImg: string = "../../../assets/imgs/transparent_loading.gif";
@@ -48,18 +51,24 @@ export class HomePage implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.showLoading()
     this.getData();
 
-    this.refreshService.refresher.subscribe({
+    this.refreshSubscription = this.refreshService.refresher.subscribe({
       next: (val) => {
-        if (this.isLoading && !val.includes(PagesUrls.HOME)) return;
-        this.checkInCart();
-        this.checkFavorites();
-        setTimeout(() => {
-          this.handleSwiper();
-          this.swiperEle.swiper.slideTo(this.dataService.homeSlideActiveIndex || 0);
-        }, 1500);
+        if (this.isLoading ||
+          val.includes(PagesUrls.HOME) ||
+          val.includes(PagesUrls.BRAND) ||
+          val.includes(PagesUrls.PRODUCT) ||
+          val.includes(PagesUrls.SECTION) ||
+          val.includes(PagesUrls.CART) ||
+          val.includes(PagesUrls.SEARCH)) {
+          this.checkInCart();
+          this.checkFavorites();
+          setTimeout(() => {
+            this.handleSwiper();
+            this.swiperEle.swiper.slideTo(this.dataService.homeSlideActiveIndex || 0);
+          }, 1500);
+        }
       }
     })
   }
@@ -174,7 +183,7 @@ export class HomePage implements OnInit {
     ev?.target.complete()
   }
   async refresh(ev?: RefresherCustomEvent) {
-    this.showLoading()
+    // this.showLoading()
     this.skip = 0
     this.error = false
     this.empty = false
@@ -190,5 +199,5 @@ export class HomePage implements OnInit {
     this.dataService.homeSlideActiveIndex = this.swiperEle.swiper.activeIndex
   }
 
-  ngOnDestroy() { this.refreshService.refresher.unsubscribe() }
+  ngOnDestroy() { this.refreshSubscription.unsubscribe() }
 }

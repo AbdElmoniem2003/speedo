@@ -16,7 +16,9 @@ import {
   Branch,
   CartProduct,
   Country,
+  Order,
   OrderType,
+  ProductOrder,
   User,
 } from "src/app/core/project-interfaces/interfaces";
 import { AuthService } from "src/app/core/services/auth.service";
@@ -27,6 +29,7 @@ import { EnterAnimation, LeaveAnimation } from "src/app/core/consts/animations";
 import { forkJoin } from "rxjs";
 import { wideUsedService } from "src/app/core/services/wide-used.service";
 import { TimeFormatePipe } from "src/app/core/pipes/time-formate-pipe/time-formate-pipe";
+import { RefreshService } from "src/app/core/services/refresh-service/refresh.service";
 
 @Component({
   selector: "app-confirm-compo",
@@ -36,6 +39,7 @@ import { TimeFormatePipe } from "src/app/core/pipes/time-formate-pipe/time-forma
   providers: [FormsModule,],
 })
 export class ConfirmCompoComponent implements OnInit {
+
   total: number = 0;
   ordersTotalPrice: number = 0
   totalDiscounts: number = 0;
@@ -59,14 +63,16 @@ export class ConfirmCompoComponent implements OnInit {
     private dataService: DataService,
     private wideUsedService: wideUsedService,
     private navCtrl: NavController,
-    private authService: AuthService
+    private authService: AuthService,
+    private refreshService: RefreshService
   ) { }
 
   async ngOnInit() {
     this.selectedBranch = this.cartService.branch;
     this.orderProducts = this.cartService.items;
-    this.calcBill();
+    this.initiatForm();
     this.getData();
+    this.calcBill();
   }
 
   calcBill() {
@@ -89,7 +95,6 @@ export class ConfirmCompoComponent implements OnInit {
         this.countries = res[1];
         this.empty = false;
         this.isloading = false;
-        this.initiatForm();
         this.patchUserInfo()
       },
       error: (err) => {
@@ -108,7 +113,7 @@ export class ConfirmCompoComponent implements OnInit {
       displayName: ["", Validators.required],
       address: ["", Validators.required], country: null, deliveryDate: [new Date().getTime()],
       note: [""],
-      branch: [this.selectedBranch],
+      branch: [this.selectedBranch._id],
     });
   }
 
@@ -119,7 +124,7 @@ export class ConfirmCompoComponent implements OnInit {
         qty: p.quantity,
         note: "",
         price: this.total - this.totalDiscounts,
-        ps: [],
+        // ps: [],
         selectedAdditions: p.selectedAdditions,
         additions: null,
         additionId: null,
@@ -156,10 +161,12 @@ export class ConfirmCompoComponent implements OnInit {
       next: async (res) => {
         this.clearOrder()
         await this.wideUsedService.generalToast("تم تأكيد طلبك بنجاح.", 'primary', 'light-color');
-        this.wideUsedService.dismisLoading()
+        this.wideUsedService.dismisLoading();
+        this.refreshService.refreshOrders.next(true)
       }, error: async (err) => {
         await this.wideUsedService.generalToast('فشل في العملية تحقق من الشبكة', '', 'light-color', 2000)
-        this.wideUsedService.dismisLoading()
+        this.wideUsedService.dismisLoading();
+        this.refreshService.refreshOrders.next(true)
       }
     })
   }

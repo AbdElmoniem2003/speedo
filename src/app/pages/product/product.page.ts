@@ -8,6 +8,8 @@ import { FavoService } from 'src/app/core/services/favorites.service';
 import { wideUsedService } from 'src/app/core/services/wide-used.service';
 import { ImageViewerComponent } from '../image-viewer/image-viewer.component';
 import { EnterAnimation, LeaveAnimation } from 'src/app/core/consts/animations';
+import { RefreshService } from 'src/app/core/services/refresh-service/refresh.service';
+import { PagesUrls } from 'src/app/core/enums/pagesUrls.enum';
 
 
 @Component({
@@ -37,6 +39,7 @@ export class ProductPage implements OnInit {
     private favoService: FavoService,
     private wideUsedService: wideUsedService,
     private modalCtrl: ModalController,
+    private refreshService: RefreshService
   ) { }
 
   ngOnInit() {
@@ -161,11 +164,11 @@ export class ProductPage implements OnInit {
 
   /* ==================================================   Adding to cart and favorites   ==================================================== */
   async addToCart(prod: Product) {
-    prod.inCart = !prod.inCart
     if (this.checkRequiredAdditionsNotChecked) {
       this.wideUsedService.generalToast(`يرجي تحديد ${this.checkRequiredAdditionsNotChecked.name}`, '', 'light-color');
       return;
     }
+    prod.inCart = !prod.inCart
     if (prod.selectedAdditions?.length == 0) prod.selectedAdditions = null;
     this.cartService.add(prod)
   }
@@ -206,6 +209,10 @@ export class ProductPage implements OnInit {
   refresh(ev?: any) {
     this.showLoading()
     this.getProduct()
+  }
+
+  ionViewWillLeave() {
+    this.refreshService.emittNew = PagesUrls.PRODUCT
   }
 
   ngOnDestroy() { }

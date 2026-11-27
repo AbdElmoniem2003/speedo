@@ -6,6 +6,8 @@ import { CartService } from 'src/app/core/services/cart.service';
 import { DataService } from 'src/app/core/services/data.service';
 import { FavoService } from 'src/app/core/services/favorites.service';
 import { CustomSectionCompoComponent } from '../custom-section-compo/custom-section-compo.component';
+import { RefreshService } from 'src/app/core/services/refresh-service/refresh.service';
+import { PagesUrls } from 'src/app/core/enums/pagesUrls.enum';
 
 @Component({
   selector: 'app-section',
@@ -18,7 +20,7 @@ export class SectionPage implements OnInit {
   skip: number = 0
   products: Product[]
   subCategories: Category[] | any = []
-  currentSubCategoryId: string = 'all'
+  currentSubCategoryId: string = null
   objToView: Category = null;
   isLoading: boolean = false;
   empty: boolean = false;
@@ -31,6 +33,7 @@ export class SectionPage implements OnInit {
     private dataService: DataService,
     public cartService: CartService,
     private favoService: FavoService,
+    private refreshService: RefreshService
   ) { }
 
   ngOnInit() {
@@ -63,7 +66,7 @@ export class SectionPage implements OnInit {
   get dataEndPoint(): string {
     let query = `product?skip='${this.skip}&status=1`;
     query += `&category=${this.objToView._id}`
-    if (this.currentSubCategoryId != 'all') query += `&subCategory=${this.currentSubCategoryId}`
+    if (this.currentSubCategoryId != 'all' && this.currentSubCategoryId) query += `&subCategory=${this.currentSubCategoryId}`
     return query
   }
 
@@ -149,7 +152,7 @@ export class SectionPage implements OnInit {
 
   loadMore(ev: any) {
     this.skip += 1;
-    this.getData();
+    this.getData(ev);
   }
 
   showContent(ev?: any) {
@@ -185,6 +188,10 @@ export class SectionPage implements OnInit {
     this.currentSubCategoryId = 'all'
     this.showLoading()
     this.getData(ev)
+  }
+
+  ionViewWillLeave() {
+    this.refreshService.emittNew = PagesUrls.SECTION
   }
 
   ngOnDestroy() {

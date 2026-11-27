@@ -7,6 +7,7 @@ import { FavoService } from 'src/app/core/services/favorites.service';
 import { CustomSectionCompoComponent } from '../custom-section-compo/custom-section-compo.component';
 import { RefreshService } from 'src/app/core/services/refresh-service/refresh.service';
 import { PagesUrls } from 'src/app/core/enums/pagesUrls.enum';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-discounts',
@@ -17,6 +18,7 @@ import { PagesUrls } from 'src/app/core/enums/pagesUrls.enum';
 
 export class DiscountsPage implements OnInit {
 
+  refreshSub: Subscription
   discountCategories: Category[] | any = []
   offers: Offer[] = [];
   discounts: Product[] = [];
@@ -48,10 +50,10 @@ export class DiscountsPage implements OnInit {
     this.showLoading()
     this.getData();
 
-    this.refreshService.refresher.subscribe({
+    this.refreshSub = this.refreshService.refresher.subscribe({
       next: (val) => {
-        if (this.isLoading && !val.includes(PagesUrls.DISCOUNTS)) return;
-        this.watchFavo_Cart()
+        if (val.includes(PagesUrls.DISCOUNTS) || val.includes(PagesUrls.PRODUCT) || val.includes(PagesUrls.SEARCH) || val.includes(PagesUrls.CART))
+          this.watchFavo_Cart()
       }
     })
   }
@@ -191,6 +193,6 @@ export class DiscountsPage implements OnInit {
   }
 
   ngOnDestroy() {
-    this.refreshService.refresher.unsubscribe()
+    this.refreshSub.unsubscribe()
   }
 }

@@ -6,7 +6,10 @@ import { BehaviorSubject } from "rxjs";
 
 export class RefreshService {
 
-  refresher = new BehaviorSubject<string>("")
+  // For Refreshing Cart & Favotites Products
+  refresher = new BehaviorSubject<string>("");
+
+  refreshOrders = new BehaviorSubject<boolean>(false);
 
   constructor() { this.emittNew = 'home' }
 

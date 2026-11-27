@@ -25,7 +25,7 @@
         @if(offerCategories.length){
         <ion-segment [scrollable]="true" [value]="selectedCategoryID">
           @for (category of offerCategories; track $index) {
-          <ion-segment-button (click)="filterByCategory(category)"
+          <ion-segment-button (click)="filterByCategory(category._id)"
             [value]="category._id">{{category.name}}</ion-segment-button>
           }
 
